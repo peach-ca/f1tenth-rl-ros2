@@ -6,7 +6,7 @@ from gymnasium import spaces
 class F1TenthWrapper(gym.Wrapper):
     """f1tenth を PPO が扱いやすい形に整えるラッパー（最小版）"""
 
-    def __init__(self, env, centerline_path, reverse=False, max_steps=3000,
+    def __init__(self, env, centerline_path, reverse=False, max_steps=100000,
                  steer_max=0.4, v_min=0.5, v_max=3.0):
         super().__init__(env)
         self.max_steps = max_steps
