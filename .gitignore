@@ -1,0 +1,5 @@
+tb_logs/
+videos/
+checkpoints/
+*.zip
+__pycache__/

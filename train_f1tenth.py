@@ -16,8 +16,13 @@ def make_env(render_mode=None):
 
 
 if __name__ == "__main__":
-    env = make_env()
-    check_env(env)   # ラッパーの形が SB3 の決まりに合っているか確認
+    from stable_baselines3.common.env_util import make_vec_env
+    from stable_baselines3.common.callbacks import CheckpointCallback
+
+    check_env(make_env())                          # 1台で形を確認
+    env = make_vec_env(make_env, n_envs=8)         # 8台を同時に走らせる
     model = PPO("MlpPolicy", env, verbose=1, tensorboard_log="./tb_logs/")
-    model.learn(total_timesteps=200_000)
+    ckpt = CheckpointCallback(save_freq=50_000, save_path="./checkpoints/",
+                              name_prefix="ppo_f1tenth")   # 途中経過も保存
+    model.learn(total_timesteps=1_000_000, callback=ckpt)
     model.save("ppo_f1tenth")
