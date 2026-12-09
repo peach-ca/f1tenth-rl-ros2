@@ -22,18 +22,38 @@ class F1TenthWrapper(gym.Wrapper):
 
         # 行動：-1〜1 の2つ（ステアリング、速度）→ step() で実際の値に変換
         self.action_space = spaces.Box(-1.0, 1.0, shape=(2,), dtype=np.float32)
-        # 観測：LiDAR 108本 + 速度 1つ = 109個、すべて 0〜1
-        self.observation_space = spaces.Box(0.0, 1.0, shape=(109,), dtype=np.float32)
-
+        # 観測：LiDAR 108本 + 速度 1つ + 経路点 20個 = 129個
+        self.observation_space = spaces.Box(-1.0, 1.0, shape=(129,), dtype=np.float32)
     def _make_obs(self, obs):
         scan = np.clip(obs["scans"][0][::10], 0.0, 10.0) / 10.0   # 1080本→108本、10mで切って0〜1
         v = np.clip(obs["linear_vels_x"][0] / self.v_max, 0.0, 1.0)
-        return np.append(scan, v).astype(np.float32)
+        front, left = self._path_points(obs)
+        front = np.clip(front / 5.0, -1.0, 1.0)
+        left = np.clip(left / 5.0, -1.0, 1.0)
+        return np.concatenate([scan, [v], front, left]).astype(np.float32)
 
     def _s_of(self, obs):
         p = np.array([obs["poses_x"][0], obs["poses_y"][0]])
         i = np.argmin(np.linalg.norm(self.path - p, axis=1))      # 一番近い中心線の点
         return self.s[i]
+
+    def _path_points(self, obs):
+        # 車の位置と向き(pure_pursuit.py の ② と同じ)
+        x = obs["poses_x"][0]
+        y = obs["poses_y"][0]
+        theta = obs["poses_theta"][0]
+
+        # 一番近い点を探して、その先の10点を取る(③④ とほぼ同じ)
+        i = np.argmin(np.linalg.norm(self.path - np.array([x, y]), axis=1))
+        idx = (i + np.arange(1, 11)) % len(self.path)
+        pts = self.path[idx]
+
+        # 10点まとめて「車から見た前・左」に直す(⑤-1, ⑤-2 と同じ)
+        dx = pts[:, 0] - x
+        dy = pts[:, 1] - y
+        front = np.cos(theta) * dx + np.sin(theta) * dy
+        left = -np.sin(theta) * dx + np.cos(theta) * dy
+        return front, left
 
     def reset(self, **kwargs):
         obs, info = self.env.reset(**kwargs)
