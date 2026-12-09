@@ -12,7 +12,7 @@ def make_env(render_mode=None):
     env = gym.make("f1tenth_gym:f1tenth-v0",
                    config={"map": "Spielberg", "num_agents": 1},
                    render_mode=render_mode)
-    return F1TenthWrapper(env, CENTERLINE)
+    return F1TenthWrapper(env, CENTERLINE, v_max=5.0)
 
 
 if __name__ == "__main__":
