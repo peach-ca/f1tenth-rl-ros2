@@ -1,8 +1,8 @@
 from stable_baselines3 import PPO
 from train_f1tenth import make_env
 
-model = PPO.load("ppo_f1tenth")
-env = make_env(render_mode="human")
+model = PPO.load("models/ppo_f1tenth_Austin_v2")
+env = make_env(render_mode="human", map_name="Austin")
 obs, info = env.reset()
 total = 0.0
 for t in range(100000):

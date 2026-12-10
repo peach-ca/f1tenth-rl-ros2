@@ -1,5 +1,15 @@
-tb_logs/
-videos/
-checkpoints/
-*.zip
+# Python
 __pycache__/
+*.pyc
+.venv/
+
+# Training outputs (large, can be regenerated)
+tb_logs/
+checkpoints/
+monitor_logs/
+
+# Model files in the project root (keep only the final ones in models/)
+/*.zip
+
+# OS
+.DS_Store
