@@ -131,3 +131,4 @@ tensorboard --logdir ./tb_logs
 | `test_wrapper.py` | Checks the direction of the reward before training |
 | `models/` | Trained models (v2 is the current best) |
 | `results/` | GIFs and learning curves |
+| `experiments/` | Early experiments: exploring the simulator, PPO on CartPole, and a pure pursuit (non-RL) controller |
