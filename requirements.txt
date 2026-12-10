@@ -1,6 +1,6 @@
-stable-baselines3
-gymnasium
-tensorboard
-pillow            # for --record to .gif
-imageio[ffmpeg]   # for --record to .mp4
+stable-baselines3==2.9.2
+gymnasium==0.29.1
+tensorboard==2.22.0
+pillow==13.0.0             # for --record to .gif
+imageio[ffmpeg]==2.38.2    # for --record to .mp4
 # f1tenth_gym: install from source, see https://github.com/f1tenth/f1tenth_gym
